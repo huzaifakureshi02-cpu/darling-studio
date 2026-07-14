@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── PRODUCTS — public read; admin-only write ──────────────────
+    match /products/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == "abdulrehman150775@gmail.com";
+    }
+
+    // ── CATEGORIES — public read; admin-only write ────────────────
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == "abdulrehman150775@gmail.com";
+    }
+
+    // ── USERS — own document only; admin can read all ─────────────
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+      allow read: if request.auth != null
+                  && request.auth.token.email == "abdulrehman150775@gmail.com";
+    }
+
+    // ── ORDERS — create own OR as guest (userId:null); read own; admin read+update ─
+    match /orders/{orderId} {
+      allow create: if (request.auth != null && request.resource.data.userId == request.auth.uid)
+                    || (request.auth == null && request.resource.data.userId == null)
+                    || (request.auth != null && request.resource.data.userId == null);
+      allow read: if request.auth != null
+                  && (resource.data.userId == request.auth.uid
+                      || request.auth.token.email == "abdulrehman150775@gmail.com");
+      allow update: if request.auth != null
+                    && (
+                      request.auth.token.email == "abdulrehman150775@gmail.com"
+                      || (
+                        // Customer self-cancel: only their own order, only
+                        // flips status -> 'cancelled', only while it hasn't
+                        // shipped yet, and only within 4 hours of placing it.
+                        resource.data.userId == request.auth.uid
+                        && resource.data.status in ['pending','confirmed','processing']
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                        && request.resource.data.status == 'cancelled'
+                        && request.time < resource.data.createdAt + duration.value(4, 'h')
+                      )
+                    );
+      allow delete: if false;
+    }
+
+    // ── REVIEWS — public read; signed-in customers create their own; admin moderates ─
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null
+                            && request.auth.token.email == "abdulrehman150775@gmail.com";
+    }
+
+    // ── CARTS — own document, or the shared 'guest' doc for signed-out shoppers ──
+    match /carts/{userId} {
+      allow read, write: if userId == 'guest'
+                         || (request.auth != null && request.auth.uid == userId);
+    }
+
+    // ── WISHLISTS — own document, or the shared 'guest' doc for signed-out shoppers ──
+    match /wishlists/{userId} {
+      allow read, write: if userId == 'guest'
+                         || (request.auth != null && request.auth.uid == userId);
+    }
+
+    // ── NEWSLETTER — anyone may subscribe; no public read (privacy); admin can read ──
+    match /newsletter/{docId} {
+      allow create: if true;
+      allow read: if request.auth != null
+                  && request.auth.token.email == "abdulrehman150775@gmail.com";
+      allow update, delete: if false;
+    }
+
+    // ── BANNERS — public read; admin-only write ────────────────────
+    match /banners/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == "abdulrehman150775@gmail.com";
+    }
+
+    // ── BRANDS — public read; admin-only write ──────────────────────
+    match /brands/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.token.email == "abdulrehman150775@gmail.com";
+    }
+
+    // ── COUPONS — public read (to validate codes at checkout);
+    //             admin manages everything; any shopper may increment
+    //             the "used" counter by exactly 1 when redeeming ─────
+    match /coupons/{docId} {
+      allow read: if true;
+      allow create, delete: if request.auth != null
+                            && request.auth.token.email == "abdulrehman150775@gmail.com";
+      allow update: if (request.auth != null && request.auth.token.email == "abdulrehman150775@gmail.com")
+                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+                        && request.resource.data.used == resource.data.used + 1);
+    }
+  }
+}

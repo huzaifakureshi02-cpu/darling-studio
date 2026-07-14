@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="The Darling Studio — Premium women's fashion. Made for the trend setters.">
+  <meta name="theme-color" content="#FFB6C1">
+  <meta property="og:title" content="The Darling Studio — Made For The Trend Setters">
+  <meta property="og:description" content="The Darling Studio — Premium women's fashion. Made for the trend setters.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>The Darling Studio — Made For The Trend Setters</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Safe area insets for notched/punched-hole displays */
+    #navbar { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    .mobile-nav { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    footer { padding-bottom: calc(clamp(1rem,3vw,2rem) + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+    /* Prevent iOS tap highlight */
+    * { -webkit-tap-highlight-color: transparent; }
+    /* Better iOS form inputs */
+    input, select, textarea { -webkit-appearance: none; appearance: none; }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236B4D52' d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; padding-right: 2rem; }
+    /* iOS tap highlight removed below */
+    /* Fix iOS 100vh bug */
+    .auth-page { min-height: 100svh; }
+    /* Remove autofill yellow bg on iOS/Chrome */
+    input:-webkit-autofill { -webkit-box-shadow: 0 0 0 30px #fff inset !important; -webkit-text-fill-color: var(--charcoal) !important; }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    //  FIREBASE CONFIG — paste your credentials here to
+    //  enable cloud database. Leave as-is to use localStorage.
+    // ═══════════════════════════════════════════════════════
+   window._FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBs0QL4yyG0dZ2iFZ2RIjcTt_P9Btpm_dw",
+  authDomain: "darling-studio.firebaseapp.com",
+  projectId: "darling-studio",
+  storageBucket: "darling-studio.firebasestorage.app",
+  messagingSenderId: "480247020541",
+  appId: "1:480247020541:web:d38c3d707132a8bf2cf794"
+};
+    // Detect if Firebase is properly configured (not placeholder)
+    window._firebaseConfigured = (
+      window._FIREBASE_CONFIG.apiKey &&
+      window._FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY" &&
+      window._FIREBASE_CONFIG.projectId !== "YOUR_PROJECT_ID"
+    );
+
+    // Always signal ready immediately — app will use localStorage if Firebase not configured
+    window._fbReady = false;
+    window._currentUser = null;
+    window._FB = null;
+  </script>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="dns-prefetch" href="https://images.unsplash.com">
+</head>
+<body>
+
+<!-- ═══════════════════════════
+     TOP ANNOUNCEMENT MARQUEE
+═══════════════════════════ -->
+<div class="marquee-strip" id="top-marquee">
+  <div class="marquee-inner">
+    &nbsp;&nbsp;🌷 New Arrivals Every Week &nbsp;&nbsp;💕 Exclusive Members-Only Deals &nbsp;&nbsp;🎀 Premium Women's Fashion &nbsp;&nbsp;✨ Made For The Trend Setters &nbsp;&nbsp;🌷 New Arrivals Every Week &nbsp;&nbsp;💕 Exclusive Members-Only Deals &nbsp;&nbsp;🎀 Premium Women's Fashion &nbsp;&nbsp;✨ Made For The Trend Setters&nbsp;&nbsp;
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     STICKY NAVBAR
+═══════════════════════════ -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a class="nav-brand" href="#" onclick="App.showHome()">The Darling <span>Studio</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#" onclick="App.showHome()" class="active">Home</a></li>
+      <li><a href="#" onclick="App.scrollTo('categories')">Categories</a></li>
+      <li><a href="#" onclick="App.scrollTo('new-arrivals')">New Arrivals</a></li>
+      <li><a href="#" onclick="App.scrollTo('sale')">Sale</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a class="admin-return-btn" id="admin-return-btn" href="#" onclick="App.showAdmin()">
+        <i class="fa-solid fa-shield-halved"></i> Admin Panel
+      </a>
+      <div class="nav-search-wrap">
+        <input class="nav-search-input" id="nav-search" type="text" placeholder="Search products…" autocomplete="off">
+        <i class="fa-solid fa-magnifying-glass nav-search-icon"></i>
+        <div id="search-dropdown"></div>
+      </div>
+      <a class="nav-icon-btn" href="#" onclick="App.showCart()" title="Cart">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+      </a>
+      <a class="nav-icon-btn" href="#" id="nav-profile-btn" onclick="App.showProfile()" title="Profile">
+        <i class="fa-regular fa-user"></i>
+      </a>
+      <button class="hamburger" id="hamburger-btn" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobile-nav">
+  <div class="mobile-search-bar">
+    <div class="mobile-search-wrap">
+      <i class="fa-solid fa-magnifying-glass nav-search-icon"></i>
+      <input type="text" id="mobile-search" placeholder="Search products…" oninput="Search.query(this.value)" autocomplete="off">
+    </div>
+  </div>
+  <a href="#" onclick="App.showHome()"><i class="fa-solid fa-house" style="width:18px"></i> Home</a>
+  <a href="#" onclick="App.scrollTo('categories')"><i class="fa-solid fa-grid-2" style="width:18px"></i> Categories</a>
+  <a href="#" onclick="App.scrollTo('new-arrivals')"><i class="fa-solid fa-sparkles" style="width:18px"></i> New Arrivals</a>
+  <a href="#" onclick="App.scrollTo('sale')"><i class="fa-solid fa-tag" style="width:18px"></i> Sale</a>
+  <a href="#" onclick="App.showCart()"><i class="fa-solid fa-bag-shopping" style="width:18px"></i> Cart</a>
+  <a href="#" onclick="App.showProfile()"><i class="fa-regular fa-user" style="width:18px"></i> Profile</a>
+  <a href="#" onclick="Auth.logout()" style="color:#c0392b"><i class="fa-solid fa-right-from-bracket" style="width:18px"></i> Logout</a>
+</div>
+
+
+<!-- ═══════════════════════════
+     SIGN IN PAGE (unified — admin + customer)
+═══════════════════════════ -->
+<div class="page" id="signin-page">
+  <div class="auth-page">
+    <div class="auth-visual">
+      <p class="auth-brand-name">The Darling<br>Studio</p>
+      <p class="auth-brand-tag">Made For The Trend Setters</p>
+      <p class="auth-visual-quote">"Fashion is the armor to survive the reality of everyday life."</p>
+    </div>
+    <div class="auth-form-section">
+      <div class="auth-form-box">
+
+        <!-- STEP 1: Email + Password -->
+        <div id="si-step-1">
+          <h2>Welcome Back</h2>
+          <p class="sub">Sign in to your account to continue shopping.</p>
+          <form id="signin-form">
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="si-email" placeholder="you@email.com" autocomplete="email">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <div class="password-wrap">
+                <input type="password" id="si-password" placeholder="Enter your password" autocomplete="current-password">
+                <button type="button" class="pw-toggle" onclick="Auth.togglePw('si-password',this)" tabindex="-1">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-row" style="align-items:center;justify-content:space-between;margin-top:.4rem">
+              <label style="display:flex;align-items:center;gap:.4rem;font-weight:400;cursor:pointer">
+                <input type="checkbox" id="si-remember" style="width:auto" checked> Remember Me
+              </label>
+              <a href="#" onclick="Auth.showForgotStep()" style="font-size:.85rem">Forgot Password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top:0.5rem">Sign In</button>
+          </form>
+          <div class="auth-switch">Don't have an account? <a href="#" onclick="Router.go('signup-page')">Create one</a></div>
+          <div id="si-error" class="auth-error"></div>
+          <div class="firebase-notice">
+            <i class="fa-solid fa-circle-info"></i>
+            <span id="db-mode-notice">Using local storage — data saved on this device.</span>
+          </div>
+        </div>
+
+        <!-- STEP FORGOT: request OTP -->
+        <div id="si-step-forgot" class="hidden">
+          <h2>Reset Password</h2>
+          <p class="sub">Enter your account email — we'll send a one-time code.</p>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="fp-email" placeholder="you@email.com">
+          </div>
+          <button class="btn btn-primary btn-full" style="margin-top:.5rem" onclick="Auth.requestPasswordReset()">Send OTP</button>
+          <button class="btn btn-outline btn-full" style="margin-top:.6rem" onclick="Auth.cancelForgot()">← Back to Sign In</button>
+          <div id="fp-error" class="auth-error"></div>
+        </div>
+
+        <!-- STEP FORGOT-OTP: enter OTP + new password -->
+        <div id="si-step-forgot-otp" class="hidden">
+          <h2>Enter Code</h2>
+          <p class="sub" id="fpo-sub">Enter the 6-digit code sent to your email.</p>
+          <div class="form-group">
+            <label>OTP Code</label>
+            <input type="text" id="fp-otp" maxlength="6" placeholder="6-digit code">
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="fp-newpass" placeholder="Min 6 characters">
+          </div>
+          <button class="btn btn-primary btn-full" style="margin-top:.5rem" onclick="Auth.confirmPasswordReset()">Reset Password</button>
+          <button class="btn btn-outline btn-full" style="margin-top:.6rem" onclick="Auth.cancelForgot()">← Back to Sign In</button>
+          <div id="fpo-error" class="auth-error"></div>
+        </div>
+
+        <!-- STEP 2: Admin OTP verification -->
+        <div id="si-step-2" class="hidden">
+          <div class="otp-header">
+            <div class="otp-shield-icon">🛡️</div>
+            <h2>Admin Verification</h2>
+            <p class="sub">Enter the admin OTP to access the dashboard.</p>
+          </div>
+          <div class="otp-inputs" id="si-otp-inputs">
+            <input class="otp-input" maxlength="1" type="text" inputmode="text">
+            <input class="otp-input" maxlength="1" type="text" inputmode="text">
+            <input class="otp-input" maxlength="1" type="text" inputmode="text">
+            <input class="otp-input" maxlength="1" type="text" inputmode="text">
+            <input class="otp-input" maxlength="1" type="text" inputmode="text">
+            <input class="otp-input" maxlength="1" type="text" inputmode="text">
+          </div>
+          <p class="otp-hint">Hint: use the secure OTP provided to the admin.</p>
+          <button class="btn btn-primary btn-full" style="margin-top:1rem" onclick="Auth.verifyAdminOTP()">Verify & Enter Admin</button>
+          <button class="btn btn-outline btn-full" style="margin-top:0.6rem" onclick="Auth.cancelAdminOTP()">← Back to Sign In</button>
+          <div id="si-otp-error" class="auth-error"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════
+     SIGN UP PAGE
+═══════════════════════════ -->
+<div class="page" id="signup-page">
+  <div class="auth-page">
+    <div class="auth-visual">
+      <p class="auth-brand-name">Join The<br>Studio</p>
+      <p class="auth-brand-tag">Your fashion journey starts here</p>
+      <p class="auth-visual-quote">"Style is a way to say who you are without having to speak."</p>
+    </div>
+    <div class="auth-form-section">
+      <div class="auth-form-box">
+        <h2>Create Account</h2>
+        <p class="sub">Join The Darling Studio and discover your style.</p>
+        <form id="signup-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="su-username" placeholder="e.g. darling_girl" autocomplete="off">
+              <span class="form-error" id="su-username-err"></span>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="su-fullname" placeholder="Your full name" autocomplete="name">
+              <span class="form-error" id="su-fullname-err"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="su-email" placeholder="you@email.com" autocomplete="email">
+            <span class="form-error" id="su-email-err"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="su-password" placeholder="Min 6 characters" autocomplete="new-password">
+              <span class="form-error" id="su-password-err"></span>
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input type="password" id="su-confirm" placeholder="Repeat password" autocomplete="new-password">
+              <span class="form-error" id="su-confirm-err"></span>
+            </div>
+          </div>
+          <div class="form-divider">Optional Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone <span class="optional-label">(optional)</span></label>
+              <input type="tel" id="su-phone" placeholder="+92 300 0000000">
+            </div>
+            <div class="form-group">
+              <label>Address <span class="optional-label">(optional)</span></label>
+              <input type="text" id="su-address" placeholder="Delivery address">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:0.5rem">Create Account</button>
+        </form>
+        <div class="auth-switch">Already have an account? <a href="#" onclick="Router.go('signin-page')">Sign In</a></div>
+        <div id="su-error" class="auth-error"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════
+     MAIN WEBSITE
+═══════════════════════════ -->
+<div class="main-website active" id="main-website">
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <div class="hero-slider" id="hero-track"></div>
+    <div class="hero-controls" id="hero-dots"></div>
+  </section>
+
+  <!-- ── CATEGORIES ── -->
+  <section id="categories">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">Browse By</p>
+          <h2 class="section-title">Shop Categories</h2>
+        </div>
+        <button class="btn btn-outline-pink btn-sm" onclick="CatUI.openCategory(null)">View All →</button>
+      </div>
+      <div class="category-grid" id="category-grid">
+        <div class="categories-loading">
+          <i class="fa-solid fa-spinner fa-spin"></i> Loading categories…
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NEW ARRIVALS ── -->
+  <section id="new-arrivals" class="reveal">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">Fresh Drop</p>
+          <h2 class="section-title">New Arrivals</h2>
+        </div>
+      </div>
+      <div class="products-grid" id="new-arrivals-track"></div>
+    </div>
+  </section>
+
+  <!-- ── SALE SECTION ── -->
+  <section id="sale">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-label">Limited Time</p>
+          <h2 class="section-title">Sale Collection</h2>
+          <div class="sale-countdown">
+            <div class="countdown-unit"><span class="countdown-num" id="cd-d">00</span><span class="countdown-lbl">Days</span></div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-unit"><span class="countdown-num" id="cd-h">00</span><span class="countdown-lbl">Hours</span></div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-unit"><span class="countdown-num" id="cd-m">00</span><span class="countdown-lbl">Mins</span></div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-unit"><span class="countdown-num" id="cd-s">00</span><span class="countdown-lbl">Secs</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="products-grid" id="sale-grid"></div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">The Darling <span>Studio</span></div>
+          <p class="footer-desc">Premium women's fashion crafted for the modern trend setter. Discover pieces that speak your style, every day.</p>
+          <div class="footer-social" style="margin-top:1.2rem">
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+          <form id="newsletter-form" style="margin-top:1.3rem;display:flex;gap:.5rem;max-width:320px" onsubmit="InfoPages.subscribeNewsletter(event)">
+            <input type="email" id="newsletter-email" placeholder="Your email address" required style="flex:1;min-width:0;padding:.6rem .8rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:.82rem">
+            <button type="submit" class="btn btn-pink btn-sm" style="flex-shrink:0">Subscribe</button>
+          </form>
+        </div>
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <a href="#" onclick="App.scrollTo('new-arrivals')">New Arrivals</a>
+          <a href="#" onclick="App.scrollTo('sale')">Sale</a>
+          <a href="#" onclick="App.scrollTo('categories')">All Categories</a>
+          <a href="#" onclick="CatUI.openCategory(null)">All Products</a>
+        </div>
+        <div class="footer-col">
+          <h4>Help</h4>
+          <a href="#" onclick="InfoPages.show('about')">About Us</a>
+          <a href="#" onclick="InfoPages.show('contact')">Contact</a>
+          <a href="#" onclick="InfoPages.show('faq')">FAQs</a>
+          <a href="#" onclick="InfoPages.show('returns')">Return Policy</a>
+          <a href="#" onclick="InfoPages.show('refund')">Refund Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal &amp; Account</h4>
+          <a href="#" onclick="InfoPages.show('privacy')">Privacy Policy</a>
+          <a href="#" onclick="InfoPages.show('terms')">Terms &amp; Conditions</a>
+          <a href="#" onclick="App.showProfile()">My Profile</a>
+          <a href="#" onclick="App.showCart()">My Cart</a>
+          <a href="#" onclick="Auth.logout()">Sign Out</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 The Darling Studio. All rights reserved.</span>
+        <span>Made for the Trend Setters 🌸</span>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- end main-website -->
+
+
+<!-- ═══════════════════════════
+     CART PAGE
+═══════════════════════════ -->
+<div class="page" id="cart-page">
+  <div class="container" style="padding-top:calc(var(--nav-h) + 3rem);padding-bottom:5rem">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="App.showHome()">← Continue Shopping</button>
+      <h1 style="font-family:var(--font-display);font-size:clamp(1.6rem,5vw,2.5rem);font-weight:300">Shopping Bag</h1>
+    </div>
+    <div class="cart-controls">
+      <button class="btn btn-outline btn-sm" onclick="Cart.selectAll()">Select All</button>
+      <button class="btn btn-outline btn-sm" onclick="Cart.deselectAll()">Deselect All</button>
+      <button class="btn btn-sm" style="background:rgba(192,57,43,0.1);color:#c0392b;border:1.5px solid rgba(192,57,43,0.3)" onclick="Cart.deleteSelected()">Delete Selected</button>
+    </div>
+    <div class="cart-layout">
+      <div id="cart-items-list"></div>
+      <div id="cart-summary-box"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════
+     CATEGORY PAGE (per-category shop)
+═══════════════════════════ -->
+<div class="page" id="category-page">
+  <div class="category-page-banner" id="category-page-banner">
+    <div class="container category-page-banner-inner">
+      <button class="btn btn-glass category-back-btn" onclick="App.showHome()"><i class="fa-solid fa-arrow-left"></i> Back to Shop</button>
+      <p class="section-label" style="color:rgba(255,255,255,.85)">Shop Category</p>
+      <h1 id="category-page-title">Category</h1>
+      <p id="category-page-count" class="category-page-count">0 items</p>
+    </div>
+  </div>
+  <div class="container" style="padding-top:2.5rem;padding-bottom:5rem">
+    <div class="products-grid" id="category-page-grid">
+      <div class="loading-spinner" style="grid-column:1/-1;text-align:center;padding:4rem">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:var(--pink)"></i>
+        <p style="margin-top:1rem;color:var(--pink-dark)">Loading products…</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════
+     PROFILE PAGE
+═══════════════════════════ -->
+<div class="page" id="profile-page">
+  <div class="container" style="padding-top:calc(var(--nav-h) + 3rem);padding-bottom:5rem">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem">
+      <button class="btn btn-outline btn-sm" onclick="App.showHome()">← Back to Shop</button>
+      <h1 style="font-family:var(--font-display);font-size:clamp(1.6rem,5vw,2.5rem);font-weight:300">My Account</h1>
+    </div>
+    <div class="profile-layout">
+      <div class="profile-sidebar">
+        <div class="profile-avatar" id="profile-avatar">U</div>
+        <div class="profile-name" id="profile-name">Loading…</div>
+        <div class="profile-email" id="profile-email"></div>
+        <div class="profile-nav">
+          <div class="profile-nav-item active" data-tab="orders" onclick="Profile.showTab('orders')"><i class="fa-solid fa-box" style="width:18px"></i> Order History</div>
+          <div class="profile-nav-item" data-tab="wishlist" onclick="Profile.showTab('wishlist')"><i class="fa-regular fa-heart" style="width:18px"></i> Wishlist</div>
+          <div class="profile-nav-item" data-tab="edit" onclick="Profile.showTab('edit')"><i class="fa-regular fa-pen-to-square" style="width:18px"></i> Edit Profile</div>
+          <div class="profile-nav-item" onclick="Auth.logout()" style="color:#c0392b;margin-top:1rem"><i class="fa-solid fa-right-from-bracket" style="width:18px"></i> Logout</div>
+        </div>
+      </div>
+      <div class="profile-content" id="profile-content"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════
+     ADMIN PAGE
+═══════════════════════════ -->
+<div class="page" id="admin-page">
+
+  <!-- Auth Gate -->
+  <div id="admin-auth">
+    <div class="admin-auth">
+      <div class="admin-auth-box">
+        <div id="admin-step-1">
+          <div style="font-size:2rem;margin-bottom:0.5rem">🛡️</div>
+          <h2>Admin Access</h2>
+          <p class="sub">Enter the admin password to access the dashboard.</p>
+          <div class="form-group" style="text-align:left">
+            <label style="color:rgba(255,255,255,0.5)">Admin Email</label>
+            <input type="email" id="admin-email-input" placeholder="admin@darling.com" style="background:rgba(255,255,255,0.06);border-color:rgba(255,182,193,0.2);color:#fff">
+          </div>
+          <div class="form-group" style="text-align:left">
+            <label style="color:rgba(255,255,255,0.5)">Password</label>
+            <input type="password" id="admin-pass-input" placeholder="Admin password" style="background:rgba(255,255,255,0.06);border-color:rgba(255,182,193,0.2);color:#fff">
+          </div>
+          <button class="btn btn-pink btn-full" onclick="Admin.login()" style="margin-top:0.5rem">Enter Dashboard</button>
+          <button class="btn btn-outline btn-full" style="margin-top:0.6rem;color:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.12)" onclick="App.showHome()">← Back to Store</button>
+          <div id="admin-login-err" style="color:#f0695a;font-family:var(--font-ui);font-size:0.82rem;margin-top:0.8rem;display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="admin-dashboard" class="hidden">
+    <div class="admin-layout">
+      <div class="admin-sidebar">
+        <div class="admin-brand">🌸 Admin Panel</div>
+        <h3>Overview</h3>
+        <div class="admin-nav-item active" data-view="dashboard" onclick="Admin.renderView('dashboard')"><i class="fa-solid fa-chart-pie" style="width:18px"></i> Dashboard</div>
+        <div class="admin-nav-item" data-view="analytics" onclick="Admin.renderView('analytics')"><i class="fa-solid fa-chart-line" style="width:18px"></i> Analytics</div>
+        <h3>Catalog</h3>
+        <div class="admin-nav-item" data-view="products" onclick="Admin.renderView('products')"><i class="fa-solid fa-shirt" style="width:18px"></i> Products</div>
+        <div class="admin-nav-item" data-view="add-product" onclick="Admin.renderView('add-product')"><i class="fa-solid fa-plus" style="width:18px"></i> Add Product</div>
+        <div class="admin-nav-item" data-view="categories" onclick="Admin.renderView('categories')"><i class="fa-solid fa-folder" style="width:18px"></i> Categories</div>
+        <h3>Business</h3>
+        <div class="admin-nav-item" data-view="orders" onclick="Admin.renderView('orders')"><i class="fa-solid fa-box" style="width:18px"></i> Orders</div>
+        <div class="admin-nav-item" data-view="customers" onclick="Admin.renderView('customers')"><i class="fa-solid fa-users" style="width:18px"></i> Customers</div>
+        <div class="admin-nav-item" data-view="reviews" onclick="Admin.renderView('reviews')"><i class="fa-solid fa-star" style="width:18px"></i> Reviews</div>
+        <div class="admin-nav-item" data-view="banners" onclick="Admin.renderView('banners')"><i class="fa-solid fa-images" style="width:18px"></i> Banners</div>
+        <div class="admin-nav-item" data-view="coupons" onclick="Admin.renderView('coupons')"><i class="fa-solid fa-tag" style="width:18px"></i> Coupons</div>
+        <div class="admin-nav-item" data-view="brands" onclick="Admin.renderView('brands')"><i class="fa-solid fa-copyright" style="width:18px"></i> Brands</div>
+        <div class="admin-nav-item" data-view="newsletter" onclick="Admin.renderView('newsletter')"><i class="fa-solid fa-envelope" style="width:18px"></i> Newsletter</div>
+        <div class="admin-nav-item" data-view="returns" onclick="Admin.renderView('returns')"><i class="fa-solid fa-rotate-left" style="width:18px"></i> Returns</div>
+        <div class="admin-nav-item" data-view="support" onclick="Admin.renderView('support')"><i class="fa-solid fa-headset" style="width:18px"></i> Support</div>
+        <div style="margin-top:auto;padding-top:2rem">
+          <div class="admin-nav-item" onclick="App.showHome()"><i class="fa-solid fa-store" style="width:18px"></i> View Store</div>
+        </div>
+      </div>
+      <div class="admin-main" id="admin-main-content"></div>
+    </div>
+  </div>
+
+</div><!-- end admin-page -->
+
+<!-- Loading overlay -->
+<div id="global-loader" class="global-loader">
+  <div class="loader-inner">
+    <div class="loader-brand">The Darling <span>Studio</span></div>
+    <div class="loader-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+
+<!-- Load Firebase only if configured -->
+<script>
+if (window._firebaseConfigured) {
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.textContent = `
+    import { initializeApp }                                from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getFirestore, collection, doc, getDoc, setDoc,
+             addDoc, updateDoc, deleteDoc, getDocs,
+             query, where, orderBy, serverTimestamp,
+             onSnapshot, limit }                            from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { getAuth, createUserWithEmailAndPassword,
+             signInWithEmailAndPassword, signOut,
+             onAuthStateChanged, setPersistence,
+             browserLocalPersistence, browserSessionPersistence,
+             sendPasswordResetEmail, sendEmailVerification }  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    try {
+      const app  = initializeApp(window._FIREBASE_CONFIG);
+      const db   = getFirestore(app);
+      const auth = getAuth(app);
+
+      window._FB = {
+        db, auth,
+        collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+        getDocs, query, where, orderBy, serverTimestamp, onSnapshot, limit,
+        createUserWithEmailAndPassword, signInWithEmailAndPassword,
+        signOut, onAuthStateChanged, setPersistence,
+        browserLocalPersistence, browserSessionPersistence,
+        sendPasswordResetEmail, sendEmailVerification
+      };
+
+      // Auth state observer — fires on page load and on sign-in/out
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const isAdminAccount = user.email === 'abdulrehman150775@gmail.com';
+          try {
+            const snap = await getDoc(doc(db, 'users', user.uid));
+            window._currentUser = snap.exists()
+              ? { id: user.uid, ...snap.data() }
+              : { id: user.uid, email: user.email, role: isAdminAccount ? 'admin' : 'customer' };
+          } catch(e) {
+            window._currentUser = { id: user.uid, email: user.email, role: isAdminAccount ? 'admin' : 'customer' };
+          }
+          // The admin's Firebase account may not have a matching /users doc
+          // (it's not a real customer) — never let that make it look like a
+          // plain customer, regardless of what was found above.
+          if (isAdminAccount) window._currentUser.role = 'admin';
+          if (window._currentUser?.suspended) {
+            await signOut(auth);
+            window._currentUser = null;
+            if (window.showToast) window.showToast('This account has been suspended. Contact support.', 'error');
+            return;
+          }
+          // Sync cart cache for badge
+          try {
+            const cartSnap = await getDoc(doc(db, 'carts', user.uid));
+            window._cartCache = cartSnap.exists() ? (cartSnap.data().items || []) : [];
+          } catch(e) { window._cartCache = []; }
+
+          if (window.AppReady) {
+            // Admin has its own dedicated login flow that already puts the
+            // dashboard on screen — routing to the main site here would
+            // race against that and could bump the admin back to the
+            // storefront mid-login.
+            if (!isAdminAccount) window.App.launchMain();
+            // Start real-time listeners for this user
+            if (window.FDB) window.FDB.startRealTimeSync();
+          }
+        } else {
+          if (window.FDB) window.FDB.stopRealTimeSync();
+          window._currentUser  = null;
+          window._cartCache    = [];
+          window._orderSnapshot = null;
+          // No forced redirect here — browsing is always public. Explicit
+          // logout already sends the visitor to the sign-in page itself
+          // (see Auth.logout()); an anonymous visitor loading/reloading the
+          // site should just stay on whatever page they're viewing.
+        }
+      });
+
+      window._fbReady = true;
+      document.dispatchEvent(new Event('fbready'));
+    } catch(e) {
+      console.warn('[Firebase] Init failed:', e.message);
+      window._fbReady = true;
+      document.dispatchEvent(new Event('fbready'));
+    }
+  `;
+  document.body.appendChild(script);
+} else {
+  // No Firebase configured — boot immediately with localStorage
+  window._fbReady = true;
+  document.dispatchEvent(new Event('fbready'));
+}
+</script>
+
+
+<script>
+/* ── Touch swipe for carousels ── */
+(function() {
+  function addSwipe(selector, onLeft, onRight) {
+    document.addEventListener('touchstart', function(e) {
+      var el = e.target.closest(selector);
+      if (!el) return;
+      el._swipeX = e.touches[0].clientX;
+      el._swipeY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', function(e) {
+      var el = e.target.closest(selector);
+      if (!el || el._swipeX === undefined) return;
+      var dx = e.changedTouches[0].clientX - el._swipeX;
+      var dy = e.changedTouches[0].clientY - el._swipeY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+        if (dx < 0) onLeft(); else onRight();
+      }
+      el._swipeX = undefined;
+    }, { passive: true });
+  }
+  // Hero slider swipe
+  addSwipe('#hero', function(){ Hero && Hero.next(); }, function(){ Hero && Hero.prev(); });
+})();
+</script>
+
+</body>
+</html>
