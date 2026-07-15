@@ -41,7 +41,9 @@ function generateInvoicePdf({ order, orderId, payments = [] }) {
 
     // Header
     doc.fillColor(pink).fontSize(20).text('The Darling Studio', 50, 50);
-    doc.fillColor(grey).fontSize(9).text('Faisalabad, Punjab, Pakistan', 50, 74);
+    doc.fillColor(grey).fontSize(9)
+      .text('RJ Shopping Mall, First Floor, Shop No 216 & 217', 50, 74)
+      .text('Rashid Minhas Road, Karachi, Pakistan', 50, 86);
     doc.fillColor(dark).fontSize(16).text('INVOICE', 400, 50, { align: 'right' });
     doc.fillColor(grey).fontSize(9)
       .text(`Invoice #: ${shortId(orderId)}`, 400, 72, { align: 'right' })
