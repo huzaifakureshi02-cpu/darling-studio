@@ -10,6 +10,18 @@ function shortId(orderId) {
   return (orderId || '').slice(-6).toUpperCase();
 }
 
+// Card orders have a real gateway-tracked paymentStatus (unpaid/succeeded/
+// etc.). COD and WhatsApp orders never do — there's no online transaction
+// to track — so instead of showing the literally-empty field as "n/a",
+// infer a status a customer will actually understand from the order's
+// delivery status.
+function paymentStatusLabel(order) {
+  if (order.paymentMethod === 'card') {
+    return order.paymentStatus || 'unpaid';
+  }
+  return order.status === 'delivered' ? 'Paid on Delivery' : 'Due on Delivery';
+}
+
 /**
  * Renders a one-page invoice PDF for an order and resolves with the full
  * PDF as a Buffer. pdfkit streams, so this wraps that in a promise that
@@ -47,7 +59,7 @@ function generateInvoicePdf({ order, orderId, payments = [] }) {
     doc.fillColor(dark).fontSize(10).text('Payment', 350, 125);
     doc.fillColor(grey).fontSize(9)
       .text(`Method: ${order.paymentMethod === 'card' ? 'Card' : order.paymentMethod === 'whatsapp' ? 'WhatsApp Order' : 'Cash on Delivery'}`, 350, 140)
-      .text(`Status: ${order.paymentStatus || (order.paymentMethod === 'card' ? 'unpaid' : 'n/a')}`, 350, 153);
+      .text(`Status: ${paymentStatusLabel(order)}`, 350, 153);
 
     // Items table
     let y = 220;
@@ -76,10 +88,6 @@ function generateInvoicePdf({ order, orderId, payments = [] }) {
     doc.fillColor(grey).fontSize(9).text('Subtotal', 350, y, { width: 110 })
       .text(money(order.subtotal ?? order.total), 470, y, { width: 65, align: 'right' });
     y += 16;
-    if (order.couponCode) {
-      doc.text(`Coupon (${order.couponCode})`, 350, y, { width: 110 }).text('applied', 470, y, { width: 65, align: 'right' });
-      y += 16;
-    }
     doc.fillColor(dark).fontSize(11).text('Total', 350, y, { width: 110 })
       .text(money(order.total), 470, y, { width: 65, align: 'right' });
 
